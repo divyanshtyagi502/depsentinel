@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "depsentinel"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["httpx"]
+dependencies = ["httpx", "pandas", "scikit-learn", "xgboost", "joblib"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
