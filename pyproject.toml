@@ -10,3 +10,4 @@ dependencies = ["httpx", "pandas", "scikit-learn", "xgboost", "joblib", "sqlalch
 
 [project.optional-dependencies]
 dev = ["pytest"]
+dl = ["torch", "transformers"]

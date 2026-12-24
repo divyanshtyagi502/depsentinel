@@ -43,6 +43,7 @@ def _summary(record):
         "verdict": verdict,
         "risk_score": record["risk_score"],
         "ml_score": record["ml_score"],
+        "codebert_score": record["codebert_score"],
         "recommendation": ADVICE.get(verdict, "Do not assume it is safe"),
         # Drop file names from the reasons; explain_findings lists them safely.
         "reasons": [r["reason"].split(" in ")[0] for r in explanation.get("reasons", [])],

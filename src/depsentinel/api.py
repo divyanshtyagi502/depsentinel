@@ -42,7 +42,8 @@ def get_scan(scan_id: uuid.UUID):
         if not record:
             raise HTTPException(404, "Scan not found")
         risk = session.scalar(select(RiskAssessment).where(RiskAssessment.scan_id == scan_id))
-        model = session.scalar(select(ModelPrediction).where(ModelPrediction.scan_id == scan_id))
+        predictions = session.scalars(select(ModelPrediction).where(ModelPrediction.scan_id == scan_id))
+        scores = {p.model_name: p.probability for p in predictions}
         where = Finding.scan_id == scan_id
         findings = session.scalars(select(Finding).where(where).order_by(Finding.id).limit(20)).all()
         return {
@@ -53,7 +54,8 @@ def get_scan(scan_id: uuid.UUID):
             "error": record.error,
             "verdict": risk.verdict if risk else None,
             "risk_score": risk.risk_score if risk else None,
-            "ml_score": model.probability if model else None,
+            "ml_score": scores.get("xgboost"),
+            "codebert_score": scores.get("codebert"),
             "explanation": risk.explanation if risk else None,
             "findings_total": session.scalar(select(func.count()).select_from(Finding).where(where)),
             "findings": [{"type": f.finding_type, "file": f.file_path, "line": f.line_number,

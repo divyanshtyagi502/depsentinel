@@ -55,6 +55,11 @@ def save_result(scan_id, result):
             session.add(ModelPrediction(
                 scan_id=scan_id, model_name="xgboost", probability=probability,
                 prediction="malicious" if probability >= 0.5 else "benign"))
+        deep = result.get("codebert_score")
+        if deep is not None:
+            session.add(ModelPrediction(
+                scan_id=scan_id, model_name="codebert", probability=deep,
+                prediction="malicious" if deep >= 0.5 else "benign"))
 
 
 def run_scan(scan_id, name, version, scan_function=scan):
