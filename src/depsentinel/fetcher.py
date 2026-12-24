@@ -16,7 +16,7 @@ VERSION_RE = re.compile(r"^[A-Za-z0-9.!+_-]+$")
 
 MAX_DOWNLOAD = 50 * 1024 * 1024    # 50 MB compressed
 MAX_UNPACKED = 200 * 1024 * 1024   # 200 MB unpacked
-MAX_FILES = 5000
+MAX_FILES = 20000
 
 
 class FetchError(Exception):
