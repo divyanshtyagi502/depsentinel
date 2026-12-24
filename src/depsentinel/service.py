@@ -57,11 +57,11 @@ def save_result(scan_id, result):
                 prediction="malicious" if probability >= 0.5 else "benign"))
 
 
-def run_scan(scan_id, name, version):
+def run_scan(scan_id, name, version, scan_function=scan):
     try:
         with Session(engine) as session, session.begin():
             session.get(Scan, scan_id).status = "running"
-        save_result(scan_id, scan(name, version))
+        save_result(scan_id, scan_function(name, version))
     except Exception as e:  # a background job must never stay "running" forever
         with Session(engine) as session, session.begin():
             record = session.get(Scan, scan_id)
