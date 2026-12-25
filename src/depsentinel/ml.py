@@ -14,6 +14,8 @@ from depsentinel.typosquat import normalize
 # Only load model files you trained yourself: loading a .joblib file can run code.
 MODEL = Path("models/model.joblib")
 CODEBERT = Path("models/codebert_model")
+SIAMESE = Path("models/siamese.pt")
+SIAMESE_THRESHOLD = 0.80  # close to the value measured during evaluation
 
 
 def ml_score(findings):
@@ -51,6 +53,34 @@ def codebert_score(folder, package):
     batch = tokenizer(text, truncation=True, max_length=512, return_tensors="pt")
     with torch.no_grad():
         return float(model(**batch).logits.softmax(-1)[0, 1])
+
+
+@lru_cache(maxsize=1)
+def _load_siamese():
+    try:
+        import torch
+
+        from depsentinel import siamese
+    except ImportError:
+        return None
+    model = siamese.Encoder()
+    model.load_state_dict(torch.load(SIAMESE, weights_only=True))
+    model.eval()
+    popular = [n for n in siamese.load_ranked()[:5000] if len(n) >= 4]
+    with torch.no_grad():
+        vectors = model(siamese.encode(popular))
+    return siamese, model, popular, vectors
+
+
+def siamese_match(name):
+    """The popular package this name resembles, or None."""
+    if not SIAMESE.exists() or _load_siamese() is None:
+        return None
+    siamese, model, popular, vectors = _load_siamese()
+    if name in popular:
+        return None
+    similarity, target = siamese.closest(model, [name], popular, vectors)[0]
+    return target if similarity >= SIAMESE_THRESHOLD else None
 
 
 def models_want_review(xgboost, codebert):

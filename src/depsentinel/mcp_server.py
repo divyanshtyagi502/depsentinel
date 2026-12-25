@@ -14,6 +14,7 @@ from mcp.server.mcpserver.exceptions import ToolError  # noqa: E402
 from depsentinel.agent import ADVICE, build_graph  # noqa: E402
 from depsentinel.api import get_history, get_scan  # noqa: E402
 from depsentinel.fetcher import NAME_RE, VERSION_RE  # noqa: E402
+from depsentinel.ml import siamese_match  # noqa: E402
 from depsentinel.service import create_scan, run_scan  # noqa: E402
 from depsentinel.typosquat import check_name, load_popular, normalize  # noqa: E402
 
@@ -67,8 +68,11 @@ def scan_package(name: str, version: str | None = None) -> dict:
 def check_package_name(name: str) -> dict:
     """See whether a name looks like a typo of a popular package. Suggests the likely real one."""
     result = check_name(_valid(name), load_popular())
-    return {"name": result["name"], "verdict": result["verdict"],
-            "similar_popular_packages": [m["package"] for m in result["matches"]]}
+    similar = [m["package"] for m in result["matches"]]
+    verdict = result["verdict"]
+    if verdict == "no-match" and (guess := siamese_match(result["name"])):
+        similar, verdict = [guess], "possibly similar"
+    return {"name": result["name"], "verdict": verdict, "similar_popular_packages": similar}
 
 
 @server.tool()

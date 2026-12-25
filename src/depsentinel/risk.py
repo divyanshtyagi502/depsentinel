@@ -4,7 +4,7 @@ WEIGHTS = {"dynamic_exec": 10, "decoding": 5, "process": 5, "network": 5,
            "env_access": 5, "sensitive_path": 10, "dynamic_import": 5}
 
 
-def score(findings, typo_matches, metadata_signals):
+def score(findings, typo_matches, metadata_signals, similar=None):
     reasons = []
     by_file = {}
     for f in findings:
@@ -27,6 +27,8 @@ def score(findings, typo_matches, metadata_signals):
             break
     if typo_matches:
         reasons.append((30, f"Name resembles '{typo_matches[0]['package']}'"))
+    elif similar:  # weaker evidence, used only when edit distance found nothing
+        reasons.append((15, f"Name looks similar to '{similar}' (Siamese model)"))
     if metadata_signals:
         reasons.append((min(20, 5 * len(metadata_signals)), f"{len(metadata_signals)} metadata warnings"))
 
