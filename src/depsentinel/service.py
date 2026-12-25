@@ -40,6 +40,7 @@ def save_result(scan_id, result):
                 "reasons": [{"points": p, "reason": r} for p, r in result.get("reasons", [])],
                 "metadata_signals": result.get("signals", []),
                 "similar_names": result.get("matches", []),
+                "siamese_suggestion": result.get("similar"),
                 "unread_files": result.get("unread"),
                 "note": result.get("error"),
             },
